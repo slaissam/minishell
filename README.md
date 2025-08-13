@@ -1,2 +1,2 @@
 # minishell
-dual project in 1337 with "Salah Eddine Laissami" .
+dual project in 1337 with "Salah Eddine Hrimeche".
