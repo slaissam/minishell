@@ -79,16 +79,16 @@ minishell$ pwd
 
 ## Project structure
 
-`	ext
-.
-|-- minishell.c          # entry point and main loop
-|-- signals.c            # signal handling
-|-- includes/            # headers (minishell.h, parsing.h, execution.h)
-|-- parsing/             # tokenizer, pipeline parser, env copy/utils, expansion helpers
-|-- execution/           # command execution, pipelines, heredoc, env helpers
-|   -- builtins/        # echo, cd, pwd, export, unset, env, exit
-|-- libft/               # bundled libft
--- ft_printf/           # bundled ft_printf (used by some builtins)
+`mermaid
+graph TD
+    A[minishell/] --> B[minishell.c<br/>entry point and main loop]
+    A --> C[signals.c<br/>signal handling]
+    A --> D[includes/<br/>minishell.h, parsing.h, execution.h]
+    A --> E[parsing/<br/>tokenizer, pipeline parser, env copy/utils]
+    A --> F[execution/<br/>command execution, pipelines, heredoc, env helpers]
+    F --> G[builtins/<br/>echo, cd, pwd, export, unset, env, exit]
+    A --> H[libft/<br/>bundled libft]
+    A --> I[ft_printf/<br/>bundled ft_printf]
 `
 
 ## Limitations / notes
