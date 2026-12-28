@@ -12,34 +12,45 @@
 
 #include "../../includes/minishell.h"
 
-int is_n_option(char *str)
+static int	is_n_option(char *str)
 {
-    return (str && ft_strcmp(str, "-n") == 0);
+	int	i;
+
+	if (!str || str[0] != '-' || str[1] != 'n')
+		return (0);
+	i = 2;
+	while (str[i])
+	{
+		if (str[i] != 'n')
+			return (0);
+		i++;
+	}
+	return (1);
 }
 
-int echo_cmd(t_tools *tool)
+int	echo_cmd(t_tools *tool)
 {
-    int i = 1;
-    int newline = 1;
+	int	i;
+	int	newline;
 
-    while (tool->args[i] && is_n_option(tool->args[i]))
-    {
-        newline = 0;
-        i++;
-    }
-    if (ft_strcmp(tool->args[i], "$?") == 0)
-    {
-        return exit_cmd(tool);
-    }
-    while (tool->args[i])
-    {
-        printf("%s", tool->args[i]);
-        if (tool->args[i + 1])
-            printf(" ");
-        i++;
-    }
-    if (newline)
-        printf("\n");
-
-    return (0);
+	i = 1;
+	newline = 1;
+	while (tool->args && tool->args[i] && is_n_option(tool->args[i]))
+	{
+		newline = 0;
+		i++;
+	}
+	while (tool->args && tool->args[i])
+	{
+		if (ft_strcmp(tool->args[i], "$?") == 0)
+			printf("%d", tool->exit_status);
+		else
+			printf("%s", tool->args[i]);
+		if (tool->args[i + 1])
+			printf(" ");
+		i++;
+	}
+	if (newline)
+		printf("\n");
+	return (0);
 }

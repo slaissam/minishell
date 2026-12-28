@@ -140,5 +140,3 @@ char **tokenize_input(char *input)
 
     return tokens;
 }
-
-// Note: These functions are now defined in utils.c

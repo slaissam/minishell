@@ -1,0 +1,23 @@
+# Build artifacts
+*.o
+*.a
+minishell
+
+# Heredoc temp files
+.minishell_heredoc_*
+.heredoc_*
+/tmp/.minishell_heredoc_*
+/tmp/.heredoc_*
+
+# Editor/OS junk
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.tmp
+
+# Debug
+*.dSYM/
+vgcore.*

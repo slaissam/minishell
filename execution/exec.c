@@ -10,96 +10,72 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../includes/execution.h"
-#include <sys/wait.h>
-
 #include "../includes/minishell.h"
-#include "../libft/libft.h"
-#include "../ft_printf/ft_printf.h"
 #include <sys/wait.h>
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <fcntl.h>
-#include <string.h>
 
-static char *find_command_path(char *cmd, char **envp)
+static char	*join_path(char *dir, char *cmd)
 {
-    char *path;
-    char *dir;
-    char *full_path;
-    char *tmp;
-    int i;
+	char	*tmp;
+	char	*full;
 
-    if (cmd[0] == '/' || cmd[0] == '.')
-        return (ft_strdup(cmd));
-
-    i = 0;
-    while (envp[i] && ft_strncmp(envp[i], "PATH=", 5))
-        i++;
-    if (!envp[i])
-        return (NULL);
-
-    path = ft_strdup(envp[i] + 5);
-    dir = ft_strtok(path, ":");
-    while (dir)
-    {
-        tmp = ft_strjoin(dir, "/");
-        full_path = ft_strjoin(tmp, cmd);
-        free(tmp);
-        if (access(full_path, F_OK | X_OK) == 0)
-        {
-            free(path);
-            return (full_path);
-        }
-        free(full_path);
-        dir = ft_strtok(NULL, ":");
-    }
-    free(path);
-    return (NULL);
+	tmp = ft_strjoin(dir, "/");
+	if (!tmp)
+		return (NULL);
+	full = ft_strjoin(tmp, cmd);
+	free(tmp);
+	return (full);
 }
 
-int exec(t_tools *tool)
+static char	*find_command_path(char *cmd, t_env *env)
 {
-    pid_t pid;
-    int status;
-    char *cmd_path;
+	char	*path;
+	char	*dir;
+	char	*full;
+	char	*dup;
 
-    if (!tool->args[0])
-    {
-        write(2, "No command entered.\n", 19);
-        tool->exit_status = 1;
-        return 1;
-    }
-    // Add command to history if it's not empty
-    if (tool->av && *tool->av)
-        add_history(tool->av);
+	if (!cmd || !cmd[0])
+		return (NULL);
+	if (ft_strchr(cmd, '/'))
+		return (ft_strdup(cmd));
+	path = get_env_value(env, "PATH");
+	if (!path)
+		return (NULL);
+	dup = ft_strdup(path);
+	if (!dup)
+		return (NULL);
+	dir = ft_strtok(dup, ":");
+	while (dir)
+	{
+		full = join_path(dir, cmd);
+		if (full && access(full, X_OK) == 0)
+			return (free(dup), full);
+		free(full);
+		dir = ft_strtok(NULL, ":");
+	}
+	free(dup);
+	return (NULL);
+}
 
-    cmd_path = find_command_path(tool->args[0], tool->envp);
-    if (!cmd_path)
-    {
-        ft_printf("minishell: %s: command not found\n", tool->args[0]);
-        tool->exit_status = 127;
-        return 127;
-    }
+void	exec_child_process(t_tools *tool, t_env *env)
+{
+	char	*cmd_path;
+	char	**envp;
 
-    pid = fork();
-    if (pid == -1)
-    {
-        perror("fork");
-        free(cmd_path);
-        return 1;
-    }
-    else if (pid == 0)
-    {
-        execve(cmd_path, tool->args, tool->envp);
-        perror("execve");
-        free(cmd_path);
-        return (exit(EXIT_FAILURE) , EXIT_FAILURE);
-    }
-
-    free(cmd_path);
-    waitpid(pid, &status, 0);
-    if (WIFEXITED(status))
-        return WEXITSTATUS(status);
-    return 1;
+	cmd_path = find_command_path(tool->args[0], env);
+	if (!cmd_path)
+	{
+		ft_printf("minishell: %s: command not found\n", tool->args[0]);
+		exit(127);
+	}
+	envp = env_to_envp(env);
+	if (!envp)
+	{
+		free(cmd_path);
+		exit(1);
+	}
+	execve(cmd_path, tool->args, envp);
+	perror("execve");
+	free(cmd_path);
+	free_envp(envp);
+	exit(126);
 }

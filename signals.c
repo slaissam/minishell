@@ -12,28 +12,29 @@
 
 #include "includes/minishell.h"
 
-t_tools *get_tool(t_tools *tools)
+t_tools	*get_tool(t_tools *tools)
 {
-    static t_tools *save;
-    if(tools)
-        save = tools;
-    return (save);
+	static t_tools	*save;
+
+	if (tools)
+		save = tools;
+	return (save);
 }
 
-void sig_handler(int sig)
+static void	sig_handler(int sig)
 {
-    (void)sig;
-
-        rl_on_new_line();
-        rl_replace_line("", 0);
-        write(1, "\n", 1);
-        rl_redisplay();
-        get_tool(NULL)->exit_status = 130;
+	(void)sig;
+	g_signal_received = 130;
+	write(1, "\n", 1);
+	rl_on_new_line();
+	rl_replace_line("", 0);
+	rl_redisplay();
+	if (get_tool(NULL))
+		get_tool(NULL)->exit_status = 130;
 }
 
-void signal_handler(void)
+void	signal_handler(void)
 {
-    // struct sigaction sa;
-    signal(SIGQUIT,SIG_IGN);
-    signal(SIGINT,sig_handler);
+	signal(SIGQUIT, SIG_IGN);
+	signal(SIGINT, sig_handler);
 }

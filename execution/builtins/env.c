@@ -12,36 +12,16 @@
 
 #include "../../includes/minishell.h"
 
-// int env_cmd(t_env *tool)
-// {
-
-//     if (tool->next != NULL)
-//     {
-//         printf("env: too many arguments\n");
-//         return (1);
-//     }
-//     while (tool->next != NULL)
-//     {
-//         printf("%s=%s\n", tool->var,tool->value);
-//         tool =  tool->next;
-//     }
-//     return (0);
-// }
-
-int env_cmd(t_env *env)
+int	env_cmd(t_env *env)
 {
-    if (!env)
-    {
-        ft_printf("minishell: env: environment not set\n");
-        return 1;
-    }
+	t_env	*current;
 
-    t_env *current = env;
-    while (current)
-    {
-        if (current->var && current->value)
-            ft_printf("%s=%s\n", current->var, current->value);
-        current = current->next;
-    }
-    return 0;
+	current = env;
+	while (current)
+	{
+		if (current->var && current->value)
+			printf("%s=%s\n", current->var, current->value);
+		current = current->next;
+	}
+	return (0);
 }

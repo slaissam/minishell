@@ -1,4 +1,3 @@
-
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
@@ -13,78 +12,53 @@
 
 #include "../../includes/minishell.h"
 
-int cd_cmd(t_tools *tool)
+static char	*cd_target(t_tools *tool, t_env *env)
 {
-    char *path;
-    char old_pwd[1024];
+	char	*path;
 
-    if (!getcwd(old_pwd, sizeof(old_pwd)))
-    {
-        ft_printf("minishell: cd: error retrieving current directory\n");
-        return 1;
-    }
+	if (!tool->args[1] || ft_strcmp(tool->args[1], "~") == 0)
+	{
+		path = get_env_value(env, "HOME");
+		if (!path || !path[0])
+			return (ft_printf("minishell: cd: HOME not set\n"), NULL);
+		return (path);
+	}
+	if (ft_strcmp(tool->args[1], "-") == 0)
+	{
+		path = get_env_value(env, "OLDPWD");
+		if (!path || !path[0])
+			return (ft_printf("minishell: cd: OLDPWD not set\n"), NULL);
+		printf("%s\n", path);
+		return (path);
+	}
+	return (tool->args[1]);
+}
 
-    // Handle cd with no args or cd ~
-    if (!tool->args[1] || ft_strcmp(tool->args[1], "~") == 0)
-    {
-        path = getenv("HOME");
-        if (!path)
-        {
-            ft_printf("minishell: cd: HOME not set\n");
-            return 1;
-        }
-        // else (chdir())
-    }
-    // Handle cd -
-    else if (ft_strcmp(tool->args[1], "-") == 0)
-    {
-        path = getenv("OLDPWD");
-        if (!path)
-        {
-            ft_printf("minishell: cd: OLDPWD not set\n");
-            return 1;
-        }
-        ft_printf("%s\n", path);
-    }
-    else
-        path = tool->args[1];
+int	cd_cmd(t_tools *tool, t_env **env)
+{
+	char	*path;
+	char	old_pwd[1024];
+	char	new_pwd[1024];
 
-    // Try to change directory
-    if (chdir(path) != 0)
-    {
-        ft_printf("minishell: cd: %s: %s\n", path, strerror(errno));
-        tool->exit_status = 1;
-        return 1;
-    }
-
-    // Update PWD and OLDPWD
-    tool->oldpwd = old_pwd;// setenv("OLDPWD", old_pwd, 1);
-    printf("%s : old_pwd\n", tool->oldpwd);
-    if (!getcwd(tool->pwd, sizeof(tool->pwd)))
-        printf("%s current working dir\n", tool->pwd);            // setenv("PWD", tool->pwd, 1);
-    else
-    {
-        tool->exit_status = 0;
-        return 0;
-    }
-    // Try to change directory
-    if (chdir(path) != 0)
-    {
-        ft_printf("minishell: cd: %s: %s\n", path, strerror(errno));
-        return 1;
-    }
-
-    // Update PWD and OLDPWD
-    if (!getcwd(tool->pwd, sizeof(tool->pwd))) {
-        ft_printf("minishell: cd: error retrieving current directory\n");
-        return 1;
-    }
-
-    // setenv("OLDPWD", old_pwd, 1);
-    // setenv("PWD", tool->pwd, 1);
-    tool->oldpwd = getenv("OLDPWD");
-    if (!getcwd(tool->pwd, sizeof(tool->pwd)))
-        printf("%s current working dir\n", tool->pwd);            // setenv("PWD", tool->pwd, 1);
-
-    return 0;
+	if (!getcwd(old_pwd, sizeof(old_pwd)))
+		old_pwd[0] = '\0';
+	path = cd_target(tool, *env);
+	if (!path)
+		return (1);
+	if (chdir(path) != 0)
+	{
+		ft_printf("minishell: cd: %s: %s\n", path, strerror(errno));
+		return (1);
+	}
+	if (old_pwd[0] != '\0')
+		set_env_var(env, "OLDPWD", old_pwd);
+	if (getcwd(new_pwd, sizeof(new_pwd)))
+	{
+		set_env_var(env, "PWD", new_pwd);
+		ft_strlcpy(tool->pwd, new_pwd, sizeof(tool->pwd));
+	}
+	else
+		perror("cd: error retrieving current directory");
+	tool->oldpwd = get_env_value(*env, "OLDPWD");
+	return (0);
 }

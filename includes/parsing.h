@@ -48,21 +48,6 @@ typedef struct s_pipeline
     int pipe_count;        // Number of pipes
 } t_pipeline;
 
-typedef struct s_flags
-{
-    int ENTER_DOUBL;
-    int ENTER_SINGL;
-    int ONE_DOUBL;
-    int ONE_SINGL;
-    int CMD;
-    int OPTION;
-    int WORD;
-    int R_RED;
-    int L_RED;
-    int HERDOC;
-    int PIP;
-}   t_flags;
-
 typedef struct s_env
 {
 	char				*var;
@@ -70,20 +55,12 @@ typedef struct s_env
 	struct s_env		*next;
 }						t_env;
 
-typedef struct s_command
-{
-    char    *word;
-    int     flag;
-    struct s_command *next;
-}   t_command;
-
 t_env	*convert_env(char **env);
 char	**ft_split_env(char *env);
 t_env	*ft_lstnew_env(char *var, char *value);
 void	ft_lstadd_back_env(t_env **envp, t_env *new);
 void	ft_lstadd_front_env(t_env **lst, t_env *new);
 t_env	*ft_lstlast_env(t_env *lst);
-t_command	*convert_cmd(char **splited);
 
 
 

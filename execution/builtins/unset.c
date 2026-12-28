@@ -1,4 +1,3 @@
-
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
@@ -13,28 +12,24 @@
 
 #include "../../includes/minishell.h"
 
-int unset_cmd(t_tools *tool, t_env *env)
+int	unset_cmd(t_tools *tool, t_env **env)
 {
-    (void)env;
-    int status = 0;
+	int	i;
+	int	status;
 
-    if (!tool->args[1]) {
-        ft_printf("minishell: unset: not enough arguments\n");
-        return 1;
-    }
-
-    for (int i = 1; tool->args[i]; i++) {
-        if (!is_valid_identifier(tool->args[i])) {
-            ft_printf("minishell: unset: `%s': not a valid identifier\n", tool->args[i]);
-            status = 1;
-            continue;
-        }
-
-        if (unsetenv(tool->args[i]) != 0) {
-            ft_printf("minishell: unset: error unsetting %s\n", tool->args[i]);
-            status = 1;
-        }
-    }
-    
-    return status;
+	status = 0;
+	i = 1;
+	while (tool->args && tool->args[i])
+	{
+		if (!is_valid_identifier(tool->args[i]))
+		{
+			ft_printf("minishell: unset: `%s': not a valid identifier\n",
+				tool->args[i]);
+			status = 1;
+		}
+		else
+			unset_env_var(env, tool->args[i]);
+		i++;
+	}
+	return (status);
 }

@@ -1,4 +1,3 @@
-
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
@@ -13,62 +12,79 @@
 
 #include "../../includes/minishell.h"
 
-int is_valid_identifier(const char *str)
+int	is_valid_identifier(const char *str)
 {
-    if (!str || !*str || (!isalpha(*str) && *str != '_'))
-        return 0;
-        
-    for (int i = 1; str[i]; i++) {
-        if (!isalnum(str[i]) && str[i] != '_')
-            return 0;
-    }
-    return 1;
+	int	i;
+
+	if (!str || !str[0] || (!ft_isalpha(str[0]) && str[0] != '_'))
+		return (0);
+	i = 1;
+	while (str[i] && str[i] != '=')
+	{
+		if (!ft_isalnum(str[i]) && str[i] != '_')
+			return (0);
+		i++;
+	}
+	return (1);
 }
 
-int export_cmd(t_tools *tool, t_env *env)
+static void	print_export(t_env *env)
 {
-    (void)env;
-    
-    if (!tool->args[1]) 
-    {
-        // Print all environment variables in sorted order
-        return env_cmd(env);
-    }
-
-    for (int i = 1; tool->args[i]; i++) {
-        char *arg = tool->args[i];
-        char *equals = strchr(arg, '=');
-        
-        if (!equals) {
-            // If no '=', just validate the name
-            if (!is_valid_identifier(arg)) {
-                ft_printf("minishell: export: `%s': not a valid identifier\n", arg);
-                continue;
-            }
-            continue;  // Skip if no value to set
-        }
-
-        // Split into name and value
-        *equals = '\0';  // Temporarily split string
-        char *name = arg;
-        char *value = equals + 1;
-
-        if (!is_valid_identifier(name)) {
-            ft_printf("minishell: export: `%s': not a valid identifier\n", arg);
-            *equals = '=';  // Restore string
-            continue;
-        }
-
-        // Set the environment variable
-        if (setenv(name, value, 1) != 0) {
-            ft_printf("minishell: export: error setting %s\n", name);
-            *equals = '=';  // Restore string
-            return 1;
-        }
-        *equals = '=';  // Restore string
-    }
-    return 0;
+	while (env)
+	{
+		if (env->var && env->value)
+			printf("declare -x %s=\"%s\"\n", env->var, env->value);
+		else if (env->var)
+			printf("declare -x %s\n", env->var);
+		env = env->next;
+	}
 }
 
-// Helper function to validate variable names
+static int	export_one(char *arg, t_env **env)
+{
+	char	*eq;
+	char	*name;
+	int		status;
 
+	eq = ft_strchr(arg, '=');
+	if (eq)
+		name = ft_substr(arg, 0, eq - arg);
+	else
+		name = ft_strdup(arg);
+	if (!name)
+		return (1);
+	if (!is_valid_identifier(name))
+	{
+		ft_printf("minishell: export: `%s': not a valid identifier\n", arg);
+		free(name);
+		return (1);
+	}
+	status = 0;
+	if (eq)
+		status = set_env_var(env, name, eq + 1);
+	else if (!get_env_node(*env, name))
+		status = set_env_var(env, name, NULL);
+	free(name);
+	return (status);
+}
+
+int	export_cmd(t_tools *tool, t_env **env)
+{
+	int	i;
+	int	status;
+
+	if (!tool->args[1])
+	{
+		print_export(*env);
+		return (0);
+	}
+	i = 1;
+	status = 0;
+	while (tool->args[i])
+	{
+		if (export_one(tool->args[i], env) != 0)
+			status = 1;
+		i++;
+	}
+	return (status);
+}

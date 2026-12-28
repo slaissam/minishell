@@ -11,36 +11,27 @@
 /* ************************************************************************** */
 
 #ifndef MINISHELL_H
-#define MINISHELL_H
+# define MINISHELL_H
 
-extern int g_signal_received;
-// extern int g_exit_status;
+# include "../libft/libft.h"
+# include "../ft_printf/ft_printf.h"
+# include "parsing.h"
+# include "execution.h"
+# include <errno.h>
+# include <string.h>
+# include <signal.h>
+# include <stdio.h>
+# include <stdlib.h>
+# include <unistd.h>
+# include <sys/wait.h>
+# include <sys/types.h>
+# include <sys/stat.h>
+# include <fcntl.h>
+# include <dirent.h>
+# include <readline/readline.h>
+# include <readline/history.h>
 
-#include "../libft/libft.h"
-#include "../ft_printf/ft_printf.h"
-#include <errno.h>
-#include <string.h>
-#include <signal.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
-#include <sys/wait.h>
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <fcntl.h>
-#include <dirent.h>
-#include <readline/readline.h>
-#include <readline/history.h>
-#include "parsing.h"
-#include "execution.h"
-#include <stdio.h>
-#include <unistd.h>
-#include <stdlib.h>
-#include <string.h>
-#include <stdarg.h>
-#include <sys/wait.h>
-#include <errno.h>
-#include <fcntl.h>
+extern volatile sig_atomic_t	g_signal_received;
 
 # ifndef O_RDONLY
 #  define O_RDONLY 0
@@ -61,26 +52,13 @@ extern int g_signal_received;
 #  define O_APPEND 1024
 # endif
 
+# define COMM 1
+# define OPTI 2
+# define PIPE 3
+# define REDI 4
+# define WORD 5
 
-
-/* flags pour indiquer le genre du mots
-- 1 if command
-- 2 if option
-- 3 if pipe
-- 4 if redirection
-- 5 if a simple word
-*/
-#define COMM 1
-#define OPTI 2
-#define PIPE 3
-#define REDI 4
-#define WORD 5
-
-char **tokenize_input(char *input);
-void free_str_array(char **arr);
-
-// Variable expansion functions
-char *expand_variables(char *str, int in_quotes);
-int ft_strcmp(const char *s1, const char *s2);
+char	**tokenize_input(char *input);
+int		ft_strcmp(const char *s1, const char *s2);
 
 #endif

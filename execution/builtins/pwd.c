@@ -12,13 +12,17 @@
 
 #include "../../includes/minishell.h"
 
-int pwd_cmd(t_tools *tool)
+int	pwd_cmd(t_tools *tool)
 {
-    if (getcwd(tool->pwd, sizeof(tool->pwd)) != NULL)
-        printf("Current directory: %s\n", tool->pwd);
-    else {
-        perror("getcwd() error");
-        return 1;
-    }
-    return 0;
+	char	cwd[1024];
+
+	if (getcwd(cwd, sizeof(cwd)) != NULL)
+	{
+		printf("%s\n", cwd);
+		if (tool)
+			ft_strlcpy(tool->pwd, cwd, sizeof(tool->pwd));
+		return (0);
+	}
+	perror("pwd");
+	return (1);
 }
